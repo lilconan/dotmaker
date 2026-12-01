@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DotMaker · AI 도트 정리</title>
+<meta name="description" content="AI가 그린 도트풍 그림을 칸이 딱 맞는 진짜 도트로 정리하는 도구. 여러 장을 한 번에 바꾸고, 배경을 지우고, 원하는 배율로 저장합니다. 모든 처리는 브라우저 안에서 합니다.">
+<meta name="theme-color" content="#050505">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./">DOT<b>MAKER</b></a>
+  <button class="tbtn lang" id="langBtn" data-i18n="lang">EN</button>
+</header>
+
+<main>
+  <section class="hero">
+    <h1>DOTMAKER</h1>
+    <p data-i18n="lead"></p>
+  </section>
+
+  <!-- 1. tidy -->
+  <div class="tool">
+    <div class="win">
+      <div class="tbar"><span class="t" data-i18n="tidy"></span><button class="tbtn" id="demo" data-i18n="demo"></button><button class="tbtn" id="clear" disabled data-i18n="clear"></button></div>
+      <div class="drop" id="drop">
+        <svg viewBox="0 0 7 8" shape-rendering="crispEdges" aria-hidden="true"><path fill="#9ff5c8" d="M0 0h5v1H0zM0 1h1v7H0zM6 2h1v6H6zM1 7h5v1H1zM4 1h1v2h2v-1H5V1z"/><path fill="#5fae8a" d="M5 1h1v1H5z"/></svg>
+        <div class="big" data-i18n="upload"></div>
+        <div class="small" data-i18n="uploadHint"></div>
+        <div class="tiny">PNG · JPG · WEBP</div>
+      </div>
+    </div>
+    <div class="ctrls">
+      <label class="win ctrl"><b data-i18n="dot"></b><input id="px" class="num" type="number" min="0" step="any" data-i18n-ph="auto"><span>px</span></label>
+      <label class="win ctrl"><b data-i18n="colors"></b><select id="kc" class="num"><option value="0" data-i18n="auto"></option><option value="8">8</option><option value="16">16</option><option value="32">32</option></select></label>
+      <label class="win ctrl"><b data-i18n="saveAt"></b><select id="ss" class="num"><option value="1" data-i18n="x1"></option><option value="2">×2</option><option value="4">×4</option><option value="0" data-i18n="origSize"></option></select></label>
+      <button class="savebtn" id="save" disabled data-i18n="save"></button>
+    </div>
+    <div class="status" id="status"></div>
+  </div>
+  <input id="file" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+  <div class="list" id="list"></div>
+
+  <!-- 2. tidy + background -->
+  <div class="tool">
+    <div class="win">
+      <div class="tbar"><span class="t" data-i18n="tidyBg"></span><button class="tbtn" id="bdemo" data-i18n="demo"></button><button class="tbtn" id="bclear" disabled data-i18n="clear"></button></div>
+      <div class="drop" id="bdrop">
+        <div class="big" data-i18n="upload"></div>
+        <div class="small" data-i18n="uploadHint"></div>
+      </div>
+    </div>
+    <div class="ctrls">
+      <label class="win ctrl"><b data-i18n="dot"></b><input id="bpx" class="num" type="number" min="0" step="any" data-i18n-ph="auto"><span>px</span></label>
+      <label class="win ctrl"><b data-i18n="colors"></b><select id="bkc" class="num"><option value="0" data-i18n="auto"></option><option value="8">8</option><option value="16">16</option><option value="32">32</option></select></label>
+      <label class="win ctrl"><b data-i18n="size"></b><select id="bsz" class="num"><option value="0" data-i18n="asIs"></option><option value="64">64</option><option value="48">48</option><option value="32">32</option></select></label>
+      <label class="win ctrl"><b data-i18n="outline"></b><select id="bol" class="num"><option value="1" data-i18n="on"></option><option value="0" data-i18n="off"></option></select></label>
+      <label class="win ctrl"><b data-i18n="saveAt"></b><select id="bss" class="num"><option value="1" data-i18n="x1"></option><option value="2">×2</option><option value="4">×4</option><option value="0" data-i18n="origSize"></option></select></label>
+      <button class="savebtn" id="bsave" disabled data-i18n="save"></button>
+    </div>
+    <div class="status" id="bstatus"></div>
+  </div>
+  <input id="bfile" type="file" accept="image/png,image/jpeg,image/webp" multiple hidden>
+  <div class="list" id="blist"></div>
+
+  <!-- 3. match a background to an asset -->
+  <div class="tool">
+    <div class="win">
+      <div class="tbar"><span class="t" data-i18n="tidyMatch"></span><button class="tbtn" id="fdemo" data-i18n="demo"></button></div>
+      <div class="fdrops">
+        <div class="drop fdrop" id="fadrop"><div class="thumb"></div><div class="big" data-i18n="asset"></div><div class="small" data-i18n="assetHint"></div></div>
+        <div class="drop fdrop" id="fbdrop"><div class="thumb"></div><div class="big" data-i18n="bgPic"></div><div class="small" data-i18n="bgHint"></div></div>
+      </div>
+      <div class="fstage" id="fstage" hidden><canvas id="fcv"></canvas><span class="side l" data-i18n="before"></span><span class="side r" data-i18n="after"></span></div>
+    </div>
+    <div class="ctrls" id="fctl" hidden>
+      <div class="win ctrl"><b data-i18n="charDot"></b><button class="exb" id="fpo">−</button><b class="zv" id="fpv">–</b><button class="exb" id="fpi">+</button></div>
+      <button class="savebtn" id="fsave" disabled data-i18n="save"></button>
+    </div>
+    <div class="status" id="fstatus"></div>
+  </div>
+  <input id="fafile" type="file" accept="image/png,image/webp" hidden><input id="fbfile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
+
+  <section class="more">
+    <h2 data-i18n="faqTitle"></h2>
+    <div class="faq">
+      <details class="win"><summary data-i18n="q1"></summary><p data-i18n="a1"></p></details>
+      <details class="win"><summary data-i18n="q2"></summary><p data-i18n="a2"></p></details>
+      <details class="win"><summary data-i18n="q3"></summary><p data-i18n="a3"></p></details>
+      <details class="win"><summary data-i18n="q4"></summary><p data-i18n="a4"></p></details>
+      <details class="win"><summary data-i18n="q5"></summary><p data-i18n="a5"></p></details>
+    </div>
+  </section>
+  <footer class="copy">© 2026 DotMaker</footer>
+</main>
+
+<div id="modal">
+  <div class="sheet win">
+    <div class="tbar mbar">
+      <span class="t" id="mname"></span>
+      <button class="tool-b" id="cmp" data-i18n="compare"></button>
+      <button class="tool-b" id="grid" data-i18n="grid"></button>
+      <button class="tool-b" id="chkB" data-i18n="check"></button>
+      <span class="sep"></span>
+      <button class="tool-b on" data-tool="paint" data-i18n="paint"></button>
+      <button class="tool-b" data-tool="pick" data-i18n="pick"></button>
+      <button class="tool-b" data-tool="erase" data-i18n="erase"></button>
+      <input id="color" type="color" value="#000000">
+      <button class="tool-b" id="undo" disabled data-i18n="undo"></button>
+      <span class="sep"></span>
+      <span class="mpx"><span data-i18n="dot"></span><button class="tool-b" data-lv="fine" data-i18n="lvFine"></button><button class="tool-b" data-lv="mid" data-i18n="lvMid"></button><button class="tool-b" data-lv="strong" data-i18n="lvStrong"></button></span>
+      <label class="mpx"><span data-i18n="colors"></span><select id="mkc" class="num"><option value="0" data-i18n="auto"></option><option value="8">8</option><option value="16">16</option><option value="32">32</option></select></label>
+      <button class="tool-b" id="msave" data-i18n="save"></button>
+      <button class="tbtn" id="close" aria-label="close">✕</button>
+    </div>
+    <div class="chk" id="chk" hidden>
+      <span class="k"><i style="background:#ff4d6d"></i><span data-i18n="speck"></span> <b id="ckN1"></b></span><button class="tool-b" id="ckF1" data-i18n="fixSpeck"></button>
+      <span class="k"><i style="background:#3ad7ff"></i><span data-i18n="nearCol"></span> <b id="ckN2"></b></span><span class="pr" id="ckP"></span><button class="tool-b" id="ckF2" data-i18n="merge"></button>
+    </div>
+    <div class="stage"><canvas id="cv"></canvas><span class="side l" id="sideA" data-i18n="before"></span><span class="side r" id="sideB" data-i18n="after"></span><span class="hint" data-i18n="stageHint"></span></div>
+  </div>
+</div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

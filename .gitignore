@@ -1,0 +1,5 @@
+# test pictures dropped in by hand (may be other people's artwork)
+samples/
+.DS_Store
+__pycache__/
+*.raw
